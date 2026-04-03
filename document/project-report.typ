@@ -1,13 +1,18 @@
 #import "template.typ": *
-
+#set par(justify: true,first-line-indent: 2em) // 两端对齐，段前缩进2字符
+#show heading: it =>  {
+    it
+    par()[#text()[#h(0.0em)]]
+}
 // Take a look at the file `template.typ` in the file panel
 // to customize this template and discover how it works.
 #show: project.with(
   title: "Projects 1: ???",
-  date: "2024/03/04",
+  date: "20xx/xx/xx",
   authors: (
-    "Anonymous",
+    "xxx",
   ),
+  id: 123456789
 )
 
 = *Chapter 1*: Introduction

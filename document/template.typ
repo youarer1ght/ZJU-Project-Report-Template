@@ -1,7 +1,7 @@
 // The project function defines how your document looks.
 // It takes your content and some metadata and formats it.
 // Go ahead and customize it to your liking!
-#let project(title: "", authors: (), logo: none, date: none, body) = {
+#let project(title: "", authors: (), logo: none, id: none, date: none, body) = {
   // Set the document's basic properties.
   set document(author: authors, title: title)
   set page(numbering: "1", number-align: center)
@@ -25,7 +25,7 @@
     width: 100%,
     align(center)[
       #text(2em, weight: 900)[
-        Fundamentals of Data Structures
+        Operating System
       ]
 
       #text(3em, weight: 700)[
@@ -37,9 +37,13 @@
       #v(2em)
 
       #text(1.35em)[
+        Authors: #authors.join(", ")
+
+        Student ID: #id
+
         Date: #date
 
-        2023-2024 Spring & Summer Semester
+        2026-2027 Spring & Summer Semester
       ]
 
       #v(12em)
@@ -85,16 +89,33 @@
 
 #let importCode(file, namespace: none, lang: "cpp") = {
   let source_code = read(file)
+  
+  if source_code == none {
+    return block[
+      #text(red, weight: "bold")[Error: Cannot read file #file]
+    ]
+  }
+
   let code = ""
   let note = ""
-  let flag = false
+  let in_namespace = false
   let firstlines = true
 
   for line in source_code.split("\n") {
-    if namespace != none and line == ("} // namespace " + namespace) {
-      flag = false
-    }
-    if namespace == none or flag {
+    // 处理命名空间
+    if namespace != none {
+      if line == ("namespace " + namespace + " {") {
+        in_namespace = true
+        continue
+      } else if line == ("} // namespace " + namespace) {
+        in_namespace = false
+        continue
+      } else if in_namespace {
+        code += line + "\n"
+        continue
+      }
+    } else {
+      // 没有命名空间时，直接处理所有行
       if firstlines and line.starts-with("// ") {
         note += line.slice(3) + "\n"
       } else {
@@ -102,20 +123,44 @@
         firstlines = false
       }
     }
-    if namespace != none and line == ("namespace " + namespace + " {") {
-      flag = true
+  }
+
+  // 清理代码末尾的换行符
+  if code.len() > 0 {
+    code = code.trim("\n")
+  }
+
+  // 使用 content block 来构建结果
+  {
+    if note.len() > 0 {
+      block(
+        fill: rgb(255, 253, 231),
+        pad: 8pt,
+        radius: 4pt,
+        note.trim("\n")
+      )
+      v(0.5em)
+    }
+    
+    if code.len() > 0 {
+      block(
+        fill: rgb(248, 248, 248),
+        stroke: 1pt + rgb(200, 200, 200),
+        radius: 6pt,
+        pad(x: 16pt, y: 12pt, [
+          #set text(size: 13pt, font: "Fira Code")
+          #raw(lang: lang, block: true, code)
+        ])
+      )
+    } else {
+      block(
+        fill: rgb(248, 248, 248),
+        stroke: 1pt + rgb(200, 200, 200),
+        radius: 6pt,
+        pad(x: 16pt, y: 12pt, [
+          #text(red)[\// No code found in namespace '#namespace' or file is empty]
+        ])
+      )
     }
   }
-
-  if note.len() > 0 {
-    block(note)
-  }
-
-  if code.len() > 0 {
-    code = code.slice(0, code.len() - 1)
-  } else {
-    code = "// no code"
-  }
-  set text(size: 13pt)
-  raw(lang: lang, block: true, code)
 }
